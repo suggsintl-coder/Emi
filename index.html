@@ -1,0 +1,1920 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What’s for Dinner?</title>
+  <style>
+    :root{
+      --bg:#f6f5f2;
+      --card:#ffffff;
+      --text:#141414;
+      --muted:#5c5c5c;
+      --border:rgba(0,0,0,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --accent:#2b6cb0;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --warn:#b45309;
+      --pill:#f1f5f9;
+      --focus: 0 0 0 4px rgba(43,108,176,.18);
+      --radius: 18px;
+    }
+    [data-theme="dark"]{
+      --bg:#0b0f14;
+      --card:#111826;
+      --text:#f4f6fb;
+      --muted:#a9b0be;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --accent:#60a5fa;
+      --pill:rgba(255,255,255,.07);
+      --focus: 0 0 0 4px rgba(96,165,250,.20);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:var(--bg);
+      color:var(--text);
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width: 1060px; margin: 0 auto; padding: 18px 14px 80px;}
+    header{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      padding: 14px 0 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 80%, white), color-mix(in srgb, var(--accent) 55%, black));
+      box-shadow: var(--shadow);
+    }
+    .brand h1{font-size: 16px; margin:0; letter-spacing:.2px}
+    .brand p{margin:2px 0 0; font-size:12px; color:var(--muted)}
+    .actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      font-weight:600;
+      font-size: 13px;
+      cursor:pointer;
+      box-shadow: 0 1px 0 rgba(0,0,0,.02);
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:hover{box-shadow: var(--shadow)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+      background: color-mix(in srgb, var(--accent) 10%, var(--card));
+    }
+    .btn.danger{
+      border-color: color-mix(in srgb, var(--bad) 40%, var(--border));
+      background: color-mix(in srgb, var(--bad) 10%, var(--card));
+    }
+    .btn.good{
+      border-color: color-mix(in srgb, var(--good) 40%, var(--border));
+      background: color-mix(in srgb, var(--good) 10%, var(--card));
+    }
+    .btn.small{padding:8px 10px; font-size:12px; border-radius: 12px}
+    .btn.icon{display:flex; align-items:center; gap:8px}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media(min-width: 980px){
+      .grid{grid-template-columns: 380px 1fr;}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .card h2{margin:0 0 10px; font-size: 14px}
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    label{display:block; font-size: 12px; color: var(--muted); margin-bottom:6px}
+    input[type="text"], input[type="number"], select, textarea{
+      width:100%;
+      padding:10px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 92%, var(--bg));
+      color: var(--text);
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus{box-shadow: var(--focus); border-color: color-mix(in srgb, var(--accent) 40%, var(--border))}
+    textarea{min-height: 80px; resize: vertical;}
+    .two{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .three{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px}
+    @media(max-width:520px){
+      .two,.three{grid-template-columns: 1fr}
+    }
+    .sectionTitle{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .sectionTitle .right{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .divider{height:1px; background:var(--border); margin: 12px 0}
+    .modeGrid{
+      display:grid; grid-template-columns: repeat(2,1fr); gap:10px;
+    }
+    @media(min-width: 520px){.modeGrid{grid-template-columns: repeat(3,1fr)}}
+    .modeBtn{
+      text-align:left;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 90%, var(--bg));
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .2s ease;
+    }
+    .modeBtn:hover{box-shadow: var(--shadow)}
+    .modeBtn:active{transform: translateY(1px)}
+    .modeBtn.active{
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: color-mix(in srgb, var(--accent) 12%, var(--card));
+    }
+    .modeBtn .t{font-weight:800; font-size: 13px; margin-bottom:4px}
+    .modeBtn .d{font-size:12px; color:var(--muted); line-height:1.2}
+    .shortlist{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media(min-width: 780px){
+      .shortlist{grid-template-columns: 1fr 1fr;}
+    }
+    .mealCard{
+      padding: 14px;
+      border-radius: 18px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 90%, var(--bg));
+      position:relative;
+      overflow:hidden;
+    }
+    .mealTop{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom: 8px;
+    }
+    .mealName{font-size: 15px; font-weight: 900; margin:0}
+    .mealMeta{display:flex; gap:8px; flex-wrap:wrap; margin-top: 8px}
+    .kpis{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+    .kpi{
+      font-size: 12px;
+      color: var(--muted);
+      border:1px dashed var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .why{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+      background: color-mix(in srgb, var(--pill) 70%, transparent);
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .voteRow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 10px;
+    }
+    .voteBox{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      background: color-mix(in srgb, var(--card) 92%, var(--bg));
+    }
+    .voteBox h4{margin:0 0 8px; font-size: 12px}
+    .voteBtns{display:flex; gap:8px}
+    .voteBtns .btn{flex:1}
+    .badge{
+      position:absolute; top:12px; right:12px;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 92%, var(--bg));
+      color: var(--muted);
+    }
+    .winner{
+      border-color: color-mix(in srgb, var(--good) 35%, var(--border));
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 16%, transparent), var(--shadow);
+    }
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--text);
+      display:none;
+      max-width: 92vw;
+      z-index: 50;
+    }
+    .nudge{
+      display:none;
+      margin-top: 10px;
+      border-radius: 18px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--accent) 10%, var(--card));
+      padding: 12px;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .nudge .t{font-weight:900; font-size: 13px}
+    .nudge .d{font-size: 12px; color: var(--muted)}
+    .confetti{
+      pointer-events:none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow:hidden;
+      display:none;
+    }
+    .confetti i{
+      position:absolute;
+      top:-10px;
+      width:10px; height:16px;
+      opacity:.9;
+      border-radius: 4px;
+      animation: fall 1.8s linear forwards;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(380deg); }
+    }
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--border);
+    }
+    .table th, .table td{
+      padding: 10px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      vertical-align: top;
+    }
+    .table th{color: var(--muted); font-weight: 800; background: color-mix(in srgb, var(--pill) 70%, transparent)}
+    .table tr:last-child td{border-bottom:0}
+    .mini{font-size: 11px; color: var(--muted)}
+    .rightAlign{text-align:right}
+    .hidden{display:none !important}
+  </style>
+</head>
+
+<body>
+  <div class="confetti" id="confetti"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>What’s for Dinner?</h1>
+            <p class="muted">Fast, fair, and low-drama dinner decisions.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="pill" id="pillStatus">0 meals • 0 history</span>
+          <button class="btn small icon" id="btnTheme" title="Toggle dark mode">🌓 <span>Theme</span></button>
+          <button class="btn small icon" id="btnPlayful" title="Toggle playful mode">✨ <span>Playful</span></button>
+          <button class="btn small icon" id="btnReset" title="Reset to sample data">↺ <span>Reset</span></button>
+        </div>
+      </div>
+
+      <div class="nudge" id="nudge">
+        <div>
+          <div class="t">It’s after 5pm — ready to pick dinner?</div>
+          <div class="d">One tap shortlist → vote → done.</div>
+        </div>
+        <button class="btn primary" id="nudgeGo">Generate shortlist</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- Left: Controls -->
+      <section class="card" id="controlsCard">
+        <div class="sectionTitle">
+          <h2>Tonight</h2>
+          <div class="right">
+            <button class="btn primary small" id="btnGenerate">Generate shortlist</button>
+          </div>
+        </div>
+
+        <div class="modeGrid" id="modeGrid"></div>
+
+        <div class="divider"></div>
+
+        <div class="two">
+          <div>
+            <label for="locationType">Location</label>
+            <select id="locationType">
+              <option value="any">Any</option>
+              <option value="cook">Cook at home</option>
+              <option value="dineout">Dine out</option>
+              <option value="delivery">Delivery</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget">Budget</label>
+            <select id="budget">
+              <option value="any">Any</option>
+              <option value="$">$ (low)</option>
+              <option value="$$">$$ (medium)</option>
+              <option value="$$$">$$$ (high)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two" style="margin-top:10px">
+          <div>
+            <label for="maxTime">Max cook time (minutes)</label>
+            <input id="maxTime" type="number" min="5" max="240" step="5" placeholder="e.g., 30" />
+            <div class="mini">Leave blank for no limit.</div>
+          </div>
+          <div>
+            <label for="shortlistSize">Shortlist size</label>
+            <select id="shortlistSize">
+              <option value="5">5 (recommended)</option>
+              <option value="3">3 (super fast)</option>
+              <option value="7">7 (more choice)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sectionTitle">
+          <h2>Profiles</h2>
+          <div class="right">
+            <button class="btn small" id="btnEditProfiles">Edit profiles</button>
+            <button class="btn small" id="btnMeals">Meals</button>
+            <button class="btn small" id="btnHistory">History</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px; box-shadow:none; border-radius: 16px;">
+          <div class="mini">Fairness (last winner)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:6px;">
+            <div style="font-weight:900" id="lastWinner">—</div>
+            <button class="btn small" id="btnCoinFlip">We can’t agree 🎲</button>
+          </div>
+          <div class="mini" id="fairnessNote" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="sectionTitle">
+          <h2>Smart fallback</h2>
+          <div class="right"><span class="pill" id="fallbackTimer">Not started</span></div>
+        </div>
+        <div class="mini">If you haven’t confirmed within 60 seconds, you’ll see 3 quick fallback picks.</div>
+        <div id="fallbackArea" class="hidden" style="margin-top:10px;"></div>
+      </section>
+
+      <!-- Right: Results -->
+      <section class="card">
+        <div class="sectionTitle">
+          <h2>Shortlist</h2>
+          <div class="right">
+            <button class="btn good small" id="btnPickWinner">Pick winner</button>
+          </div>
+        </div>
+        <div class="mini" id="relaxationNote"></div>
+
+        <div id="shortlist" class="shortlist" style="margin-top:12px;"></div>
+
+        <div id="winnerArea" class="hidden" style="margin-top:14px;"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal (simple) -->
+  <div id="modal" class="hidden" style="position:fixed; inset:0; background: rgba(0,0,0,.45); z-index: 80; padding: 18px;">
+    <div class="card" style="max-width: 980px; margin: 0 auto; max-height: 90vh; overflow:auto;">
+      <div class="sectionTitle">
+        <h2 id="modalTitle">Modal</h2>
+        <div class="right">
+          <button class="btn small" id="modalClose">Close</button>
+        </div>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ========= Storage =========
+  const STORAGE_KEY = "wfd_app_v1";
+
+  // ========= Defaults / Seed Data =========
+  const seed = () => ({
+    app: {
+      theme: "light",
+      playful: false,
+      mode: "quick", // quick | constraints | mood | fairness | newstuff
+      mood: "balanced", // balanced | healthy | comfort | adventurous
+      recencyWindowDays: 14,
+      lastWinnerPersonId: null,
+      createdAt: new Date().toISOString(),
+    },
+    profiles: [
+      {
+        id: "A",
+        name: "Person A",
+        likesCuisines: ["Mexican","Italian","Mediterranean","Japanese","Thai","Caribbean"],
+        dislikesCuisines: ["Very spicy"],
+        likesProteins: ["chicken","beef","fish","turkey","vegetarian"],
+        dislikesProteins: [],
+        allergens: ["peanuts"], // editable
+        tagsLiked: ["leftovers","dateNight","quick"],
+        tagsDisliked: [],
+      },
+      {
+        id: "B",
+        name: "Person B",
+        likesCuisines: ["Italian","American","Korean","Mediterranean","Mexican","Indian"],
+        dislikesCuisines: ["Too greasy"],
+        likesProteins: ["chicken","fish","vegetarian","turkey"],
+        dislikesProteins: ["pork"], // example
+        allergens: ["shellfish"], // editable
+        tagsLiked: ["healthy","dateNight"],
+        tagsDisliked: [],
+      }
+    ],
+    meals: [
+      // QUICK FALLBACKS (<=15 mins) — at least 12
+      m("Greek Chicken Pita", "Mediterranean", "chicken", "easy", 15, "$$", 4, 3, true, true, [], "cook", ["quick","leftovers"]),
+      m("Taco Salad Bowl", "Mexican", "beef", "easy", 15, "$$", 3, 4, true, true, ["dairy"], "cook", ["quick"]),
+      m("Caprese Avocado Toast", "Italian", "vegetarian", "easy", 10, "$", 4, 3, true, false, ["dairy"], "cook", ["quick","healthy"]),
+      m("Teriyaki Salmon Rice Bowl", "Japanese", "fish", "easy", 15, "$$$", 5, 3, false, true, [], "cook", ["quick","dateNight"]),
+      m("Rotisserie Chicken + Bag Salad", "American", "chicken", "easy", 10, "$$", 4, 3, true, true, [], "cook", ["quick","healthy"]),
+      m("Egg Fried Rice", "Asian", "vegetarian", "easy", 15, "$", 3, 4, false, true, ["eggs","soy"], "cook", ["quick"]),
+      m("Quesadilla + Salsa", "Mexican", "vegetarian", "easy", 12, "$", 2, 5, true, false, ["dairy","gluten"], "cook", ["quick","comfort"]),
+      m("Shrimp Scampi Pasta", "Italian", "fish", "easy", 15, "$$$", 3, 4, false, true, ["shellfish","gluten"], "cook", ["quick","dateNight"]),
+      m("Turkey Wrap + Chips", "American", "turkey", "easy", 10, "$", 3, 3, true, false, ["gluten"], "cook", ["quick"]),
+      m("Veggie Stir-Fry Noodles", "Asian", "vegan", "easy", 15, "$", 4, 3, false, true, ["soy","gluten"], "cook", ["quick","healthy"]),
+      m("Chicken Caesar Salad", "American", "chicken", "easy", 12, "$$", 4, 3, true, false, ["dairy","eggs"], "cook", ["quick"]),
+      m("Sushi Takeout Night", "Japanese", "fish", "easy", 0, "$$$", 4, 4, true, false, [], "delivery", ["quick","dateNight"]),
+
+      // DATE NIGHT (>=10 total across dataset)
+      m("Steak + Chimichurri", "Argentinian", "beef", "medium", 45, "$$$", 4, 5, false, true, [], "cook", ["dateNight","comfort"]),
+      m("Homemade Ramen", "Japanese", "chicken", "hard", 90, "$$", 4, 5, false, true, ["soy","gluten"], "cook", ["dateNight"]),
+      m("Lobster Roll (Dine Out)", "American", "fish", "easy", 0, "$$$", 3, 5, true, false, ["shellfish","gluten"], "dineout", ["dateNight"]),
+      m("Pasta Carbonara (Dine Out)", "Italian", "pork", "easy", 0, "$$$", 2, 5, true, false, ["dairy","eggs","gluten"], "dineout", ["dateNight","comfort"]),
+      m("Korean BBQ (Dine Out)", "Korean", "beef", "easy", 0, "$$$", 3, 5, true, false, [], "dineout", ["dateNight"]),
+      m("Sushi Omakase (Dine Out)", "Japanese", "fish", "easy", 0, "$$$", 4, 5, true, false, [], "dineout", ["dateNight"]),
+      m("Chicken Alfredo (Cook)", "Italian", "chicken", "medium", 35, "$$", 2, 5, false, true, ["dairy","gluten"], "cook", ["dateNight","comfort"]),
+      m("Seafood Paella", "Spanish", "fish", "hard", 70, "$$$", 4, 5, false, true, ["shellfish"], "cook", ["dateNight"]),
+      m("Wine & Cheese Board + Salad", "French", "vegetarian", "easy", 20, "$$", 3, 4, true, false, ["dairy"], "cook", ["dateNight"]),
+      m("Mediterranean Mezze Night", "Mediterranean", "vegetarian", "easy", 25, "$$", 4, 4, true, true, ["gluten","sesame"], "cook", ["dateNight","healthy"]),
+
+      // More meals (total 45+)
+      m("Chicken Tikka Masala", "Indian", "chicken", "medium", 45, "$$", 4, 5, true, true, ["dairy"], "cook", ["comfort"]),
+      m("Thai Green Curry", "Thai", "chicken", "medium", 35, "$$", 4, 4, true, true, [], "cook", ["healthy"]),
+      m("Veggie Burrito Bowl", "Mexican", "vegan", "easy", 25, "$", 5, 3, true, true, [], "cook", ["healthy"]),
+      m("Baked Ziti", "Italian", "beef", "medium", 55, "$$", 2, 5, false, true, ["dairy","gluten"], "cook", ["comfort","leftovers"]),
+      m("Grilled Chicken + Veggies", "American", "chicken", "easy", 30, "$$", 5, 2, false, true, [], "cook", ["healthy","leftovers"]),
+      m("Mediterranean Salmon Salad", "Mediterranean", "fish", "easy", 25, "$$$", 5, 2, false, false, [], "cook", ["healthy"]),
+      m("Turkey Chili", "American", "turkey", "medium", 60, "$$", 4, 4, false, true, [], "cook", ["leftovers","comfort"]),
+      m("Beef Tacos", "Mexican", "beef", "easy", 25, "$$", 3, 5, true, true, ["dairy","gluten"], "cook", ["comfort"]),
+      m("Chicken Fajitas", "Mexican", "chicken", "easy", 30, "$$", 4, 5, true, true, [], "cook", ["leftovers"]),
+      m("Poke Bowl (Delivery)", "Hawaiian", "fish", "easy", 0, "$$$", 4, 3, true, false, [], "delivery", ["healthy"]),
+      m("Pho (Dine Out)", "Vietnamese", "beef", "easy", 0, "$$", 4, 4, true, false, ["soy"], "dineout", ["comfort"]),
+      m("Bibimbap (Dine Out)", "Korean", "beef", "easy", 0, "$$", 4, 4, true, false, ["eggs","soy"], "dineout", ["healthy"]),
+      m("Veggie Pad Thai", "Thai", "vegetarian", "medium", 35, "$$", 3, 4, true, true, ["peanuts","soy","gluten"], "cook", ["comfort"]),
+      m("Chicken Pad Thai", "Thai", "chicken", "medium", 35, "$$", 3, 5, true, true, ["peanuts","soy","gluten"], "cook", ["comfort"]),
+      m("Banh Mi (Dine Out)", "Vietnamese", "pork", "easy", 0, "$", 3, 4, true, false, ["gluten"], "dineout", ["quick"]),
+      m("Fish Tacos", "Mexican", "fish", "easy", 25, "$$", 4, 4, true, false, ["gluten"], "cook", ["dateNight"]),
+      m("Lentil Soup + Bread", "Mediterranean", "vegan", "easy", 40, "$", 5, 3, false, true, ["gluten"], "cook", ["healthy","leftovers"]),
+      m("Margherita Pizza (Delivery)", "Italian", "vegetarian", "easy", 0, "$$", 2, 5, true, true, ["dairy","gluten"], "delivery", ["comfort"]),
+      m("BBQ Chicken Plate (Dine Out)", "American", "chicken", "easy", 0, "$$", 3, 5, true, true, [], "dineout", ["comfort"]),
+      m("Cobb Salad", "American", "chicken", "easy", 20, "$$", 4, 3, true, false, ["eggs","dairy"], "cook", ["healthy"]),
+      m("Shrimp Tacos", "Mexican", "fish", "easy", 25, "$$$", 4, 4, true, false, ["shellfish"], "cook", ["dateNight"]),
+      m("Spaghetti + Meatballs", "Italian", "beef", "easy", 35, "$$", 2, 5, true, true, ["gluten"], "cook", ["comfort","leftovers"]),
+      m("Chicken Parmesan", "Italian", "chicken", "medium", 50, "$$", 3, 5, false, true, ["dairy","gluten"], "cook", ["comfort","dateNight"]),
+      m("Veggie Sushi Rolls (Cook)", "Japanese", "vegetarian", "medium", 45, "$$", 4, 3, false, false, ["soy"], "cook", ["dateNight"]),
+      m("Air Fryer Chicken Tenders", "American", "chicken", "easy", 25, "$", 2, 5, true, true, ["gluten","eggs"], "cook", ["comfort"]),
+      m("Salmon + Asparagus", "American", "fish", "easy", 25, "$$$", 5, 3, false, true, [], "cook", ["healthy","dateNight"]),
+      m("Mediterranean Chicken Bowl", "Mediterranean", "chicken", "easy", 30, "$$", 5, 3, true, true, ["gluten"], "cook", ["healthy"]),
+      m("Veggie Burger (Dine Out)", "American", "vegetarian", "easy", 0, "$$", 3, 4, true, false, ["gluten"], "dineout", ["comfort"]),
+      m("Chicken Wings (Delivery)", "American", "chicken", "easy", 0, "$$", 2, 5, true, true, [], "delivery", ["comfort"]),
+      m("Caribbean Jerk Chicken", "Caribbean", "chicken", "medium", 45, "$$", 4, 4, true, true, [], "cook", ["dateNight"]),
+      m("Falafel Wrap", "Middle Eastern", "vegan", "easy", 25, "$", 4, 3, true, true, ["gluten","sesame"], "cook", ["healthy"]),
+      m("Soba Noodle Bowl", "Japanese", "vegan", "easy", 25, "$", 4, 3, false, true, ["soy","gluten"], "cook", ["healthy"]),
+    ],
+    history: [],
+  });
+
+  function m(name, cuisine, protein, effort, minutes, cost, healthy, comfort, deliveryFriendly, leftoversFriendly, allergies, locationType, tags){
+    return {
+      id: cryptoRandomId(),
+      name,
+      cuisine,
+      protein, // chicken|beef|fish|vegetarian|vegan|pork|turkey
+      effort, // easy|medium|hard
+      minutes,
+      cost, // $|$$|$$$
+      healthy,
+      comfort,
+      deliveryFriendly: !!deliveryFriendly,
+      leftoversFriendly: !!leftoversFriendly,
+      allergies, // array
+      locationType, // cook|dineout|delivery
+      tags: tags || [],
+      ingredientsText: defaultIngredients(name, cuisine, protein),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function defaultIngredients(name, cuisine, protein){
+    // Lightweight templated "grocery helper"
+    const base = [
+      "• Main ingredient(s)",
+      "• Veggie / side",
+      "• Sauce / seasoning",
+      "• Carb (optional)",
+    ];
+    const extras = [];
+    if (protein === "fish") extras.push("• Lemon / lime, herbs");
+    if (cuisine === "Mexican") extras.push("• Salsa, tortillas/rice, cilantro");
+    if (cuisine === "Italian") extras.push("• Garlic, olive oil, parmesan (optional)");
+    if (cuisine === "Japanese") extras.push("• Soy sauce, rice, scallions");
+    if (cuisine === "Mediterranean") extras.push("• Cucumber, tomatoes, feta (optional)");
+    return `Quick checklist for ${name}:\n${base.concat(extras).join("\n")}`;
+  }
+
+  function cryptoRandomId(){
+    // Simple unique id
+    return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+  }
+
+  function load(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      const s = seed();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return s;
+    }
+    try{
+      const parsed = JSON.parse(raw);
+      // minimal migrations / safety
+      if(!parsed.app || !parsed.meals || !parsed.profiles) throw new Error("bad shape");
+      return parsed;
+    }catch{
+      const s = seed();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return s;
+    }
+  }
+
+  function save(state){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // ========= UI State =========
+  let state = load();
+  let currentShortlist = [];
+  let votes = {}; // { mealId: {A: -1/0/1, B: -1/0/1} }
+  let shortlistStartedAt = null;
+  let fallbackShown = false;
+  let relaxationLog = "";
+
+  // ========= Elements =========
+  const el = (id) => document.getElementById(id);
+  const modeGrid = el("modeGrid");
+  const shortlistEl = el("shortlist");
+  const winnerArea = el("winnerArea");
+  const toastEl = el("toast");
+  const pillStatus = el("pillStatus");
+  const relaxationNote = el("relaxationNote");
+  const lastWinner = el("lastWinner");
+  const fairnessNote = el("fairnessNote");
+  const btnTheme = el("btnTheme");
+  const btnPlayful = el("btnPlayful");
+  const btnReset = el("btnReset");
+  const btnGenerate = el("btnGenerate");
+  const btnPickWinner = el("btnPickWinner");
+  const btnCoinFlip = el("btnCoinFlip");
+  const nudge = el("nudge");
+  const nudgeGo = el("nudgeGo");
+  const fallbackTimer = el("fallbackTimer");
+  const fallbackArea = el("fallbackArea");
+  const confetti = el("confetti");
+
+  const locationType = el("locationType");
+  const budget = el("budget");
+  const maxTime = el("maxTime");
+  const shortlistSize = el("shortlistSize");
+
+  const modal = el("modal");
+  const modalTitle = el("modalTitle");
+  const modalBody = el("modalBody");
+  const modalClose = el("modalClose");
+  const btnEditProfiles = el("btnEditProfiles");
+  const btnMeals = el("btnMeals");
+  const btnHistory = el("btnHistory");
+
+  // ========= Initialize =========
+  function applyTheme(){
+    document.documentElement.dataset.theme = state.app.theme;
+  }
+  function applyPlayful(){
+    // nothing global except confetti usage
+  }
+  function updateStatusPill(){
+    pillStatus.textContent = `${state.meals.length} meals • ${state.history.length} history`;
+  }
+  function updateFairnessUI(){
+    const last = state.app.lastWinnerPersonId;
+    const name = last ? (state.profiles.find(p=>p.id===last)?.name || last) : "—";
+    lastWinner.textContent = name === "—" ? "No winner yet" : `Last winner: ${name}`;
+    if(last === "A"){
+      fairnessNote.textContent = "Fairness: Person B gets a small boost on their top matches tonight.";
+    }else if(last === "B"){
+      fairnessNote.textContent = "Fairness: Person A gets a small boost on their top matches tonight.";
+    }else{
+      fairnessNote.textContent = "Fairness: Starts after your first confirmed dinner.";
+    }
+  }
+
+  const MODES = [
+    {id:"quick", title:"Quick Decide", desc:"Fast shortlist, balanced scoring."},
+    {id:"constraints", title:"Constraints", desc:"Respect time/budget/location hard."},
+    {id:"mood", title:"Mood", desc:"Bias healthy vs comfort vs adventurous."},
+    {id:"fairness", title:"Fairness", desc:"Extra balance so neither dominates."},
+    {id:"newstuff", title:"New Stuff", desc:"Prioritize meals you haven't had recently."},
+  ];
+
+  function renderModes(){
+    modeGrid.innerHTML = "";
+    MODES.forEach(m=>{
+      const b = document.createElement("button");
+      b.className = "modeBtn" + (state.app.mode===m.id ? " active":"");
+      b.innerHTML = `<div class="t">${m.title}</div><div class="d">${m.desc}</div>`;
+      b.onclick = () => {
+        state.app.mode = m.id;
+        save(state);
+        renderModes();
+        toast(`Mode: ${m.title}`);
+      };
+      modeGrid.appendChild(b);
+    });
+  }
+
+  function maybeShowNudge(){
+    const now = new Date();
+    const hour = now.getHours();
+    if(hour >= 17){
+      nudge.style.display = "flex";
+    }else{
+      nudge.style.display = "none";
+    }
+  }
+
+  // ========= Recommendation Engine =========
+  function costRank(cost){
+    return cost === "$" ? 1 : cost === "$$" ? 2 : 3;
+  }
+  function locationOk(meal, loc){
+    if(loc === "any") return true;
+    return meal.locationType === loc;
+  }
+  function budgetOk(meal, b){
+    if(b === "any") return true;
+    return costRank(meal.cost) <= costRank(b);
+  }
+  function timeOk(meal, max){
+    if(!max && max !== 0) return true;
+    // For dineout/delivery, minutes can be 0 (meaning not cooking time)
+    return meal.minutes <= max;
+  }
+
+  function collectAllergensTonight(){
+    const a = new Set();
+    state.profiles.forEach(p => (p.allergens||[]).forEach(x => a.add(norm(x))));
+    return a;
+  }
+
+  function violatesAllergies(meal, allergensSet){
+    for(const al of (meal.allergies||[])){
+      if(allergensSet.has(norm(al))) return true;
+    }
+    // also treat certain protein as allergen if profile dislikes protein heavily? No, keep explicit.
+    return false;
+  }
+
+  function profileMatchScore(meal, profile){
+    let score = 0;
+    const likesC = (profile.likesCuisines||[]).map(norm);
+    const dislikesC = (profile.dislikesCuisines||[]).map(norm);
+    const likesP = (profile.likesProteins||[]).map(norm);
+    const dislikesP = (profile.dislikesProteins||[]).map(norm);
+
+    if(likesC.includes(norm(meal.cuisine))) score += 12;
+    if(likesP.includes(norm(meal.protein))) score += 10;
+
+    if(dislikesP.includes(norm(meal.protein))) score -= 20;
+
+    // lightweight cuisine dislikes handling (string contains)
+    for(const d of dislikesC){
+      if(d && norm(meal.cuisine).includes(d)) score -= 8;
+    }
+
+    // tags liked/disliked
+    const likedTags = (profile.tagsLiked||[]).map(norm);
+    const dislikedTags = (profile.tagsDisliked||[]).map(norm);
+    for(const t of (meal.tags||[]).map(norm)){
+      if(likedTags.includes(t)) score += 4;
+      if(dislikedTags.includes(t)) score -= 6;
+    }
+
+    return score;
+  }
+
+  function moodBias(meal){
+    // balanced | healthy | comfort | adventurous
+    const mood = state.app.mood;
+    if(state.app.mode !== "mood") return 0;
+
+    if(mood === "healthy"){
+      return (meal.healthy - 3) * 6 - (meal.comfort - 3) * 1;
+    }
+    if(mood === "comfort"){
+      return (meal.comfort - 3) * 6 - (meal.healthy - 3) * 1;
+    }
+    if(mood === "adventurous"){
+      // encourage non-default cuisines + medium/hard efforts a bit
+      const common = new Set(["american","italian","mexican"]);
+      let b = common.has(norm(meal.cuisine)) ? -3 : 6;
+      if(meal.effort === "medium") b += 2;
+      if(meal.effort === "hard") b += 4;
+      return b;
+    }
+    return 0;
+  }
+
+  function lastEatenDaysAgo(mealId){
+    const entries = state.history
+      .filter(h => h.mealId === mealId)
+      .sort((a,b)=> new Date(b.date) - new Date(a.date));
+    if(entries.length === 0) return null;
+    const last = new Date(entries[0].date);
+    const now = new Date();
+    const diffMs = now - last;
+    return Math.floor(diffMs / (1000*60*60*24));
+  }
+
+  function recencyPenalty(meal){
+    const days = lastEatenDaysAgo(meal.id);
+    if(days === null) return 0;
+    const w = state.app.recencyWindowDays ?? 14;
+    if(days >= w) return 0;
+    // stronger penalty for very recent
+    const factor = (w - days) / w; // 0..1
+    return 18 * factor;
+  }
+
+  function newStuffBoost(meal){
+    // boost if not eaten recently, especially never eaten
+    const days = lastEatenDaysAgo(meal.id);
+    const w = state.app.recencyWindowDays ?? 14;
+    if(days === null) return 10;
+    if(days >= w) return 6;
+    return 0;
+  }
+
+  function ratingAdjustment(meal){
+    // average rating in history: 1-5
+    const entries = state.history.filter(h => h.mealId === meal.id && h.rating);
+    if(entries.length === 0) return 0;
+    const avg = entries.reduce((s,e)=>s+e.rating,0)/entries.length;
+    // center around 3
+    return (avg - 3) * 4;
+  }
+
+  function fairnessAdjustment(meal){
+    // If last winner was A, boost B's match relative; if last winner was B, boost A
+    const last = state.app.lastWinnerPersonId;
+    if(!last) return 0;
+
+    const a = state.profiles.find(p=>p.id==="A");
+    const b = state.profiles.find(p=>p.id==="B");
+    const aMatch = profileMatchScore(meal, a);
+    const bMatch = profileMatchScore(meal, b);
+
+    // If A won last time, nudge toward meals that B likes more than A
+    if(last === "A"){
+      return clamp((bMatch - aMatch) / 6, -6, 8);
+    }
+    if(last === "B"){
+      return clamp((aMatch - bMatch) / 6, -6, 8);
+    }
+    return 0;
+  }
+
+  function baseScore(meal){
+    const a = state.profiles.find(p=>p.id==="A");
+    const b = state.profiles.find(p=>p.id==="B");
+    let score = 50;
+
+    score += profileMatchScore(meal, a);
+    score += profileMatchScore(meal, b);
+
+    if(state.app.mode === "newstuff") score += newStuffBoost(meal) * 1.6;
+    else score += newStuffBoost(meal);
+
+    score -= recencyPenalty(meal);
+
+    score += ratingAdjustment(meal);
+
+    if(state.app.mode === "fairness") score += fairnessAdjustment(meal) * 1.2;
+    else score += fairnessAdjustment(meal) * 0.8;
+
+    score += moodBias(meal);
+
+    // small preference for leftovers-friendly in general
+    if(meal.leftoversFriendly) score += 2;
+
+    return score;
+  }
+
+  function hardExclude(meal, constraints){
+    const allergens = collectAllergensTonight();
+
+    // explicit protein dislikes treated as hard exclude
+    for(const p of state.profiles){
+      if((p.dislikesProteins||[]).map(norm).includes(norm(meal.protein))) return {exclude:true, reason:`Excluded: ${p.name} dislikes ${meal.protein}.`};
+    }
+
+    // allergy exclude
+    if(violatesAllergies(meal, allergens)) return {exclude:true, reason:`Excluded: allergy conflict (${(meal.allergies||[]).join(", ") || "—"}).`};
+
+    // tonight constraints
+    if(!locationOk(meal, constraints.locationType)) return {exclude:true, reason:`Excluded: location mismatch.`};
+    if(!budgetOk(meal, constraints.budget)) return {exclude:true, reason:`Excluded: over budget (${meal.cost}).`};
+    if(!timeOk(meal, constraints.maxTime)) return {exclude:true, reason:`Excluded: over time (${meal.minutes} min).`};
+
+    return {exclude:false};
+  }
+
+  function buildWhy(meal, score){
+    const a = state.profiles.find(p=>p.id==="A");
+    const b = state.profiles.find(p=>p.id==="B");
+    const aS = profileMatchScore(meal, a);
+    const bS = profileMatchScore(meal, b);
+    const rec = recencyPenalty(meal);
+    const ns = newStuffBoost(meal);
+    const rt = ratingAdjustment(meal);
+    const fa = fairnessAdjustment(meal);
+    const mb = moodBias(meal);
+
+    const lastDays = lastEatenDaysAgo(meal.id);
+
+    const lines = [];
+    lines.push(`Base score: ${round(score)}.`);
+    lines.push(`Matches: ${a.name} (${round(aS)}), ${b.name} (${round(bS)}).`);
+    if(state.app.mode === "mood") lines.push(`Mood bias (${state.app.mood}): ${round(mb)}.`);
+    if(ns) lines.push(`New-stuff boost: +${round(ns)}${lastDays===null?" (never eaten)":"."}`);
+    if(rec) lines.push(`Recency penalty: -${round(rec)} (eaten ${lastDays} days ago).`);
+    if(rt) lines.push(`Rating adjustment: ${rt>0?"+":""}${round(rt)}.`);
+    if(fa) lines.push(`Fairness nudge: ${fa>0?"+":""}${round(fa)} (last winner: ${state.app.lastWinnerPersonId || "—"}).`);
+    if(meal.leftoversFriendly) lines.push(`Bonus: leftovers-friendly.`);
+    return lines.join(" ");
+  }
+
+  function generateShortlist(){
+    relaxationLog = "";
+    relaxationNote.textContent = "";
+    winnerArea.classList.add("hidden");
+    winnerArea.innerHTML = "";
+    fallbackArea.classList.add("hidden");
+    fallbackArea.innerHTML = "";
+    fallbackShown = false;
+
+    votes = {};
+    shortlistStartedAt = Date.now();
+    updateFallbackTimer();
+    startFallbackCountdown();
+
+    const constraints = readTonightConstraints();
+    const k = parseInt(shortlistSize.value, 10) || 5;
+
+    // Try with controlled relaxation
+    let attempt = 0;
+    let result = null;
+    let used = {...constraints};
+
+    while(attempt < 5){
+      const filtered = [];
+      const reasons = [];
+      for(const meal of state.meals){
+        const ex = hardExclude(meal, used);
+        if(ex.exclude){ reasons.push(ex.reason); continue; }
+        const score = baseScore(meal);
+        filtered.push({meal, score});
+      }
+      if(filtered.length >= 1){
+        // Take top N*3 then weighted sample K from them
+        filtered.sort((a,b)=>b.score-a.score);
+        const pool = filtered.slice(0, Math.max(k*3, 12));
+        const shortlist = weightedSample(pool, k);
+        result = shortlist.map(x=>({
+          ...x.meal,
+          _score: x.score,
+          _why: buildWhy(x.meal, x.score)
+        }));
+        break;
+      }
+      // Relax
+      attempt++;
+      const relaxMsg = relaxConstraints(used, attempt);
+      relaxationLog += `• ${relaxMsg}\n`;
+    }
+
+    if(!result){
+      shortlistEl.innerHTML = `<div class="muted">No matches. Try adding more meals or reducing exclusions.</div>`;
+      relaxationNote.textContent = relaxationLog ? `Relaxations attempted:\n${relaxationLog}` : "";
+      return;
+    }
+
+    currentShortlist = result;
+    if(relaxationLog){
+      relaxationNote.textContent = `Relaxed constraints:\n${relaxationLog}`;
+    }else{
+      relaxationNote.textContent = "";
+    }
+
+    // init votes for each meal
+    currentShortlist.forEach(meal => {
+      votes[meal.id] = {A: 0, B: 0};
+    });
+
+    renderShortlist();
+    toast("Shortlist generated.");
+  }
+
+  function relaxConstraints(c, attempt){
+    // Order: +10 min, budget up, allow delivery/cook swap, ignore recency (handled implicitly by score; but we can expand pool)
+    if(attempt === 1){
+      if(c.maxTime != null){
+        c.maxTime = c.maxTime + 10;
+        return `Expanded max cook time to ${c.maxTime} minutes.`;
+      }else{
+        c.maxTime = 40;
+        return `Set max cook time to 40 minutes (was unlimited).`;
+      }
+    }
+    if(attempt === 2){
+      if(c.budget === "$") { c.budget = "$$"; return "Expanded budget from $ to $$."; }
+      if(c.budget === "$$") { c.budget = "$$$"; return "Expanded budget from $$ to $$$."; }
+      if(c.budget === "any") { c.budget = "$$$"; return "Set budget to $$$ (was any)."; }
+      return "Budget already at highest tier.";
+    }
+    if(attempt === 3){
+      if(c.locationType === "cook"){ c.locationType = "delivery"; return "Switched location from Cook → Delivery."; }
+      if(c.locationType === "delivery"){ c.locationType = "cook"; return "Switched location from Delivery → Cook."; }
+      if(c.locationType === "dineout"){ c.locationType = "any"; return "Relaxed location from Dine out → Any."; }
+      c.locationType = "any";
+      return "Relaxed location to Any.";
+    }
+    if(attempt === 4){
+      // Soften recency by temporarily setting window to 1 day
+      state.app.recencyWindowDays = 1;
+      save(state);
+      return "Temporarily reduced recency window (repeats allowed).";
+    }
+    return "No further relaxations available.";
+  }
+
+  function weightedSample(pool, k){
+    // pool: [{meal, score}]
+    // convert score to weight
+    const items = pool.map(x => ({
+      ...x,
+      w: Math.max(1, x.score) // ensure positive
+    }));
+    const picked = [];
+    const used = new Set();
+    // If pool smaller than k, just return it
+    const limit = Math.min(k, items.length);
+
+    while(picked.length < limit){
+      const total = items.reduce((s,i)=> s + (used.has(i.meal.id)?0:i.w), 0);
+      if(total <= 0) break;
+      let r = Math.random() * total;
+      let chosen = null;
+      for(const it of items){
+        if(used.has(it.meal.id)) continue;
+        r -= it.w;
+        if(r <= 0){ chosen = it; break; }
+      }
+      if(!chosen) chosen = items.find(it=>!used.has(it.meal.id));
+      used.add(chosen.meal.id);
+      picked.push(chosen);
+    }
+    return picked;
+  }
+
+  function readTonightConstraints(){
+    return {
+      locationType: locationType.value,
+      budget: budget.value,
+      maxTime: maxTime.value ? parseInt(maxTime.value, 10) : null,
+    };
+  }
+
+  function renderShortlist(){
+    shortlistEl.innerHTML = "";
+    currentShortlist.forEach(meal => {
+      const card = document.createElement("div");
+      card.className = "mealCard";
+      card.dataset.mealId = meal.id;
+
+      const badgeText = [
+        meal.tags.includes("dateNight") ? "Date night" : null,
+        meal.tags.includes("quick") ? "Quick" : null,
+        meal.leftoversFriendly ? "Leftovers" : null,
+      ].filter(Boolean)[0] || `${round(meal._score)} pts`;
+
+      card.innerHTML = `
+        <div class="badge">${escapeHtml(badgeText)}</div>
+        <div class="mealTop">
+          <div>
+            <p class="mealName">${escapeHtml(meal.name)}</p>
+            <div class="mealMeta">
+              <span class="pill">${escapeHtml(meal.cuisine)}</span>
+              <span class="pill">${escapeHtml(meal.protein)}</span>
+              <span class="pill">${escapeHtml(meal.locationType)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <span class="kpi">⏱ ${meal.minutes} min</span>
+          <span class="kpi">💸 ${meal.cost}</span>
+          <span class="kpi">🥗 Healthy ${meal.healthy}/5</span>
+          <span class="kpi">🍜 Comfort ${meal.comfort}/5</span>
+        </div>
+
+        <div class="mealMeta" style="margin-top:10px">
+          <span class="pill">${escapeHtml(meal.effort)}</span>
+          <span class="pill">${meal.deliveryFriendly ? "Delivery-friendly" : "Not delivery-friendly"}</span>
+          <span class="pill">${meal.leftoversFriendly ? "Leftovers-friendly" : "No leftovers"}</span>
+          <span class="pill">Allergies: ${(meal.allergies||[]).length ? escapeHtml(meal.allergies.join(", ")) : "none"}</span>
+        </div>
+
+        <div class="why">
+          <div style="font-weight:900; margin-bottom:6px;">Why it’s recommended</div>
+          <div>${escapeHtml(meal._why)}</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn small" data-action="ingredients">Grocery helper</button>
+            <button class="btn small" data-action="details">Details</button>
+          </div>
+        </div>
+
+        <div class="voteRow">
+          ${voteBoxHtml("A")}
+          ${voteBoxHtml("B")}
+        </div>
+      `;
+
+      // vote handlers
+      card.querySelectorAll("[data-vote]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const person = btn.getAttribute("data-person");
+          const val = parseInt(btn.getAttribute("data-vote"), 10);
+          votes[meal.id][person] = val;
+          toast(`${state.profiles.find(p=>p.id===person)?.name || person} voted on "${meal.name}".`);
+          renderShortlist(); // quick re-render to update button states
+        });
+      });
+
+      // actions
+      card.querySelectorAll("[data-action]").forEach(btn=>{
+        btn.addEventListener("click", () => {
+          const action = btn.getAttribute("data-action");
+          if(action === "ingredients"){
+            openModal(`${meal.name} — Grocery helper`, `<pre style="white-space:pre-wrap; margin:0;">${escapeHtml(meal.ingredientsText||"No checklist yet.")}</pre>`);
+          }
+          if(action === "details"){
+            openModal(`${meal.name} — Details`, mealDetailsHtml(meal));
+          }
+        });
+      });
+
+      shortlistEl.appendChild(card);
+    });
+  }
+
+  function voteBoxHtml(personId){
+    const name = state.profiles.find(p=>p.id===personId)?.name || personId;
+    return `
+      <div class="voteBox">
+        <h4>${escapeHtml(name)} vote</h4>
+        <div class="voteBtns">
+          <button class="btn small good" data-person="${personId}" data-vote="1">👍</button>
+          <button class="btn small" data-person="${personId}" data-vote="0">🤷</button>
+          <button class="btn small danger" data-person="${personId}" data-vote="-1">👎</button>
+        </div>
+        <div class="mini" style="margin-top:6px;">
+          Current: <b>${voteLabel((votes[Object.keys(votes)[0]]||{})[personId])}</b>
+        </div>
+      </div>
+    `;
+  }
+
+  function voteLabel(v){
+    if(v === 1) return "👍";
+    if(v === -1) return "👎";
+    return "🤷";
+  }
+
+  // ========= Winner selection =========
+  function pickWinner(){
+    if(!currentShortlist.length){
+      toast("Generate a shortlist first.");
+      return;
+    }
+    // apply votes: veto if any 👎
+    const scored = currentShortlist.map(meal => {
+      const v = votes[meal.id] || {A:0,B:0};
+      const veto = (v.A === -1 || v.B === -1);
+      const bonus = (v.A === 1 ? 8 : 0) + (v.B === 1 ? 8 : 0) + (v.A===0?0:0) + (v.B===0?0:0);
+      return {meal, veto, finalScore: meal._score + bonus, v};
+    });
+
+    const remaining = scored.filter(x => !x.veto);
+    if(remaining.length === 0){
+      toast("All options were vetoed. Relaxing and regenerating…");
+      // relax by allowing any location and bumping time and budget a bit
+      locationType.value = "any";
+      if(budget.value === "$") budget.value = "$$";
+      if(maxTime.value) maxTime.value = String(parseInt(maxTime.value,10)+10);
+      generateShortlist();
+      return;
+    }
+
+    remaining.sort((a,b)=>b.finalScore-a.finalScore);
+    const winner = remaining[0];
+
+    // UI highlight
+    document.querySelectorAll(".mealCard").forEach(c=>c.classList.remove("winner"));
+    const winnerCard = document.querySelector(`.mealCard[data-meal-id="${winner.meal.id}"]`);
+    if(winnerCard) winnerCard.classList.add("winner");
+
+    renderWinner(winner.meal, winner.v, winner.finalScore);
+    toast(`Winner selected: ${winner.meal.name}`);
+    if(state.app.playful) popConfetti();
+  }
+
+  function renderWinner(meal, v, finalScore){
+    winnerArea.classList.remove("hidden");
+    winnerArea.innerHTML = `
+      <div class="card" style="padding:14px; border-radius:18px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+          <div>
+            <div class="mini">Tonight’s winner</div>
+            <div style="font-weight:1000; font-size:18px; margin-top:4px;">${escapeHtml(meal.name)}</div>
+            <div class="mealMeta" style="margin-top:8px;">
+              <span class="pill">${escapeHtml(meal.cuisine)}</span>
+              <span class="pill">${escapeHtml(meal.protein)}</span>
+              <span class="pill">${escapeHtml(meal.locationType)}</span>
+              <span class="pill">Final score: ${round(finalScore)}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn good" id="btnConfirm">Confirm & Log</button>
+            <button class="btn" id="btnRateLater">Rate later</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="two">
+          <div class="card" style="box-shadow:none; border-radius:16px;">
+            <div style="font-weight:900; margin-bottom:6px;">Votes</div>
+            <div class="mini">${escapeHtml(state.profiles.find(p=>p.id==="A")?.name || "Person A")}: ${voteLabel(v.A)}</div>
+            <div class="mini">${escapeHtml(state.profiles.find(p=>p.id==="B")?.name || "Person B")}: ${voteLabel(v.B)}</div>
+          </div>
+          <div class="card" style="box-shadow:none; border-radius:16px;">
+            <div style="font-weight:900; margin-bottom:6px;">Why it won</div>
+            <div class="mini">${escapeHtml(meal._why)}</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label for="note">Optional note (where/what you changed)</label>
+        <textarea id="note" placeholder="e.g., ordered from DoorDash, added extra veggies"></textarea>
+
+        <div class="divider"></div>
+
+        <div class="two">
+          <div>
+            <label for="rating">Rate it (1–5)</label>
+            <select id="rating">
+              <option value="">Choose later</option>
+              <option value="1">1 (nope)</option>
+              <option value="2">2</option>
+              <option value="3">3 (fine)</option>
+              <option value="4">4</option>
+              <option value="5">5 (love it)</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn primary" id="btnSaveRating">Save rating only</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el("btnConfirm").onclick = () => confirmWinner(meal.id);
+    el("btnRateLater").onclick = () => toast("No problem — you can rate later in History.");
+    el("btnSaveRating").onclick = () => saveRatingOnly(meal.id);
+  }
+
+  function confirmWinner(mealId){
+    const meal = state.meals.find(m=>m.id===mealId);
+    if(!meal){ toast("Meal not found."); return; }
+
+    // Determine "winner person" (who liked it more) as a fairness proxy.
+    // If only one 👍, that person "won"; if both 👍 or both 🤷, alternate.
+    const v = votes[mealId] || {A:0,B:0};
+    let winnerPerson = null;
+    if(v.A === 1 && v.B !== 1) winnerPerson = "A";
+    else if(v.B === 1 && v.A !== 1) winnerPerson = "B";
+    else {
+      // tie: flip from last winner
+      winnerPerson = (state.app.lastWinnerPersonId === "A") ? "B" : "A";
+    }
+
+    const note = (document.getElementById("note")?.value || "").trim();
+    const ratingRaw = document.getElementById("rating")?.value || "";
+    const rating = ratingRaw ? parseInt(ratingRaw,10) : null;
+
+    state.history.unshift({
+      id: cryptoRandomId(),
+      date: new Date().toISOString(),
+      mealId: meal.id,
+      mealName: meal.name,
+      rating,
+      note,
+      mode: state.app.mode,
+      constraints: readTonightConstraints(),
+      votes: v,
+      winnerPersonId: winnerPerson
+    });
+
+    state.app.lastWinnerPersonId = winnerPerson;
+    save(state);
+
+    updateStatusPill();
+    updateFairnessUI();
+
+    toast(`Logged: ${meal.name}. Fairness winner: ${state.profiles.find(p=>p.id===winnerPerson)?.name || winnerPerson}`);
+  }
+
+  function saveRatingOnly(mealId){
+    const ratingRaw = document.getElementById("rating")?.value || "";
+    if(!ratingRaw){ toast("Choose a rating first."); return; }
+    const rating = parseInt(ratingRaw,10);
+    // attach to latest history for that meal if exists, else create minimal history entry
+    const existing = state.history.find(h => h.mealId === mealId);
+    if(existing){
+      existing.rating = rating;
+      existing.date = existing.date || new Date().toISOString();
+    }else{
+      const meal = state.meals.find(m=>m.id===mealId);
+      state.history.unshift({
+        id: cryptoRandomId(),
+        date: new Date().toISOString(),
+        mealId,
+        mealName: meal?.name || "Unknown meal",
+        rating,
+        note: "",
+        mode: state.app.mode,
+        constraints: readTonightConstraints(),
+        votes: votes[mealId] || {A:0,B:0},
+        winnerPersonId: null
+      });
+    }
+    save(state);
+    toast("Rating saved.");
+  }
+
+  // ========= Smart fallback =========
+  function startFallbackCountdown(){
+    updateFallbackTimer();
+    const tick = () => {
+      if(!shortlistStartedAt) return;
+      updateFallbackTimer();
+      const elapsed = (Date.now() - shortlistStartedAt) / 1000;
+      if(elapsed >= 60 && !fallbackShown){
+        fallbackShown = true;
+        showFallback();
+      } else if(!fallbackShown){
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function updateFallbackTimer(){
+    if(!shortlistStartedAt){
+      fallbackTimer.textContent = "Not started";
+      return;
+    }
+    const elapsed = Math.floor((Date.now() - shortlistStartedAt)/1000);
+    const left = Math.max(0, 60 - elapsed);
+    fallbackTimer.textContent = fallbackShown ? "Fallback shown" : `${left}s to fallback`;
+  }
+
+  function showFallback(){
+    const quick = state.meals
+      .filter(m => m.minutes <= 15 && m.tags.includes("quick"))
+      .map(m => ({m, s: baseScore(m)}))
+      .sort((a,b)=>b.s-a.s)
+      .slice(0,3);
+
+    fallbackArea.classList.remove("hidden");
+    fallbackArea.innerHTML = `
+      <div class="card" style="box-shadow:none; border-radius:18px;">
+        <div style="font-weight:900; margin-bottom:8px;">Top 3 quick fallbacks</div>
+        ${quick.map(x=>`
+          <div style="padding:10px; border:1px solid var(--border); border-radius:16px; margin-bottom:8px;">
+            <div style="font-weight:900">${escapeHtml(x.m.name)}</div>
+            <div class="mini">${escapeHtml(x.m.cuisine)} • ${x.m.minutes} min • ${x.m.cost}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    toast("Smart fallback ready.");
+  }
+
+  // ========= Modals: Profiles / Meals / History =========
+  function openModal(title, html){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modal.classList.remove("hidden");
+  }
+  function closeModal(){
+    modal.classList.add("hidden");
+  }
+
+  modalClose.onclick = closeModal;
+  modal.onclick = (e) => { if(e.target === modal) closeModal(); };
+
+  btnEditProfiles.onclick = () => openProfilesEditor();
+  btnMeals.onclick = () => openMealsManager();
+  btnHistory.onclick = () => openHistory();
+
+  function openProfilesEditor(){
+    const [a,b] = state.profiles;
+    openModal("Edit profiles", `
+      <div class="two">
+        ${profileEditorHtml(a)}
+        ${profileEditorHtml(b)}
+      </div>
+      <div class="divider"></div>
+      <button class="btn primary" id="saveProfiles">Save profiles</button>
+    `);
+
+    el("saveProfiles").onclick = () => {
+      state.profiles = ["A","B"].map(id => readProfileFromForm(id));
+      save(state);
+      updateFairnessUI();
+      toast("Profiles saved.");
+      closeModal();
+    };
+  }
+
+  function profileEditorHtml(p){
+    return `
+      <div class="card" style="box-shadow:none; border-radius:18px;">
+        <div style="font-weight:1000; margin-bottom:10px;">${escapeHtml(p.id)} — ${escapeHtml(p.name)}</div>
+
+        <label>Name</label>
+        <input type="text" id="p_${p.id}_name" value="${escapeHtmlAttr(p.name)}" />
+
+        <div class="divider"></div>
+
+        <label>Allergens (comma-separated)</label>
+        <input type="text" id="p_${p.id}_allergens" value="${escapeHtmlAttr((p.allergens||[]).join(", "))}" placeholder="e.g., peanuts, shellfish" />
+
+        <label style="margin-top:10px;">Likes cuisines (comma-separated)</label>
+        <input type="text" id="p_${p.id}_likesC" value="${escapeHtmlAttr((p.likesCuisines||[]).join(", "))}" />
+
+        <label style="margin-top:10px;">Dislikes cuisines (comma-separated)</label>
+        <input type="text" id="p_${p.id}_dislikesC" value="${escapeHtmlAttr((p.dislikesCuisines||[]).join(", "))}" />
+
+        <label style="margin-top:10px;">Likes proteins (comma-separated)</label>
+        <input type="text" id="p_${p.id}_likesP" value="${escapeHtmlAttr((p.likesProteins||[]).join(", "))}" placeholder="chicken, beef, fish, vegetarian, vegan, pork, turkey" />
+
+        <label style="margin-top:10px;">Dislikes proteins (comma-separated)</label>
+        <input type="text" id="p_${p.id}_dislikesP" value="${escapeHtmlAttr((p.dislikesProteins||[]).join(", "))}" />
+
+        <label style="margin-top:10px;">Tags liked (comma-separated)</label>
+        <input type="text" id="p_${p.id}_tagsLiked" value="${escapeHtmlAttr((p.tagsLiked||[]).join(", "))}" />
+
+        <label style="margin-top:10px;">Tags disliked (comma-separated)</label>
+        <input type="text" id="p_${p.id}_tagsDisliked" value="${escapeHtmlAttr((p.tagsDisliked||[]).join(", "))}" />
+      </div>
+    `;
+  }
+
+  function readProfileFromForm(id){
+    const get = (suffix) => document.getElementById(`p_${id}_${suffix}`)?.value || "";
+    return {
+      id,
+      name: get("name").trim() || (id==="A" ? "Person A":"Person B"),
+      allergens: splitList(get("allergens")),
+      likesCuisines: splitList(get("likesC")),
+      dislikesCuisines: splitList(get("dislikesC")),
+      likesProteins: splitList(get("likesP")).map(norm).filter(Boolean),
+      dislikesProteins: splitList(get("dislikesP")).map(norm).filter(Boolean),
+      tagsLiked: splitList(get("tagsLiked")).map(norm).filter(Boolean),
+      tagsDisliked: splitList(get("tagsDisliked")).map(norm).filter(Boolean),
+    };
+  }
+
+  function openMealsManager(){
+    openModal("Meals (add/edit/remove)", mealsManagerHtml());
+    // Bind add
+    el("btnAddMeal").onclick = () => {
+      const meal = readMealFromForm();
+      if(!meal.name){ toast("Meal name is required."); return; }
+      state.meals.unshift(meal);
+      save(state);
+      updateStatusPill();
+      toast("Meal added.");
+      openMealsManager();
+    };
+
+    // Bind edit/delete on existing
+    modalBody.querySelectorAll("[data-edit]").forEach(btn=>{
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-edit");
+        const meal = state.meals.find(m=>m.id===id);
+        openModal(`Edit meal: ${meal?.name || ""}`, mealEditHtml(meal));
+        el("btnSaveMeal").onclick = () => {
+          const updated = readMealFromForm(true, meal.id);
+          const idx = state.meals.findIndex(m=>m.id===meal.id);
+          state.meals[idx] = updated;
+          save(state);
+          toast("Meal updated.");
+          openMealsManager();
+        };
+        el("btnDeleteMeal").onclick = () => {
+          if(confirm("Delete this meal?")){
+            state.meals = state.meals.filter(m=>m.id!==meal.id);
+            save(state);
+            updateStatusPill();
+            toast("Meal deleted.");
+            openMealsManager();
+          }
+        };
+      };
+    });
+  }
+
+  function mealsManagerHtml(){
+    const rows = state.meals.slice(0, 80).map(m => `
+      <tr>
+        <td><b>${escapeHtml(m.name)}</b><div class="mini">${escapeHtml(m.cuisine)} • ${escapeHtml(m.protein)} • ${m.minutes} min • ${m.cost} • ${escapeHtml(m.locationType)}</div></td>
+        <td class="rightAlign"><button class="btn small" data-edit="${m.id}">Edit</button></td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="card" style="box-shadow:none; border-radius:18px;">
+        <div style="font-weight:1000; margin-bottom:10px;">Add a meal</div>
+        ${mealFormHtml()}
+        <div style="margin-top:10px;">
+          <button class="btn primary" id="btnAddMeal">Add meal</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mini">Showing first 80 meals. (You have ${state.meals.length} total.)</div>
+      <table class="table" style="margin-top:10px;">
+        <thead><tr><th>Meal</th><th class="rightAlign">Action</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function mealEditHtml(meal){
+    return `
+      <div class="card" style="box-shadow:none; border-radius:18px;">
+        ${mealFormHtml(meal)}
+        <div class="row" style="margin-top:10px; justify-content:space-between;">
+          <button class="btn danger" id="btnDeleteMeal">Delete</button>
+          <button class="btn primary" id="btnSaveMeal">Save</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function mealFormHtml(meal){
+    const m = meal || {
+      name:"", cuisine:"American", protein:"chicken", effort:"easy", minutes:30, cost:"$$",
+      healthy:3, comfort:3, deliveryFriendly:true, leftoversFriendly:true, allergies:[], locationType:"cook",
+      tags:["quick"], ingredientsText:""
+    };
+    return `
+      <div class="two">
+        <div>
+          <label>Name</label>
+          <input id="meal_name" type="text" value="${escapeHtmlAttr(m.name)}" placeholder="e.g., Chicken Tacos" />
+        </div>
+        <div>
+          <label>Cuisine</label>
+          <input id="meal_cuisine" type="text" value="${escapeHtmlAttr(m.cuisine)}" placeholder="e.g., Mexican" />
+        </div>
+      </div>
+
+      <div class="three" style="margin-top:10px;">
+        <div>
+          <label>Protein</label>
+          <select id="meal_protein">
+            ${["chicken","beef","fish","vegetarian","vegan","pork","turkey"].map(p=>`
+              <option value="${p}" ${norm(m.protein)===p?"selected":""}>${p}</option>
+            `).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Effort</label>
+          <select id="meal_effort">
+            ${["easy","medium","hard"].map(e=>`
+              <option value="${e}" ${m.effort===e?"selected":""}>${e}</option>
+            `).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Location</label>
+          <select id="meal_location">
+            ${["cook","dineout","delivery"].map(l=>`
+              <option value="${l}" ${m.locationType===l?"selected":""}>${l}</option>
+            `).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="three" style="margin-top:10px;">
+        <div>
+          <label>Minutes</label>
+          <input id="meal_minutes" type="number" min="0" max="240" value="${m.minutes}" />
+        </div>
+        <div>
+          <label>Cost</label>
+          <select id="meal_cost">
+            ${["$","$$","$$$"].map(c=>`
+              <option value="${c}" ${m.cost===c?"selected":""}>${c}</option>
+            `).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Delivery-friendly</label>
+          <select id="meal_delivery">
+            <option value="true" ${m.deliveryFriendly?"selected":""}>Yes</option>
+            <option value="false" ${!m.deliveryFriendly?"selected":""}>No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="three" style="margin-top:10px;">
+        <div>
+          <label>Leftovers-friendly</label>
+          <select id="meal_leftovers">
+            <option value="true" ${m.leftoversFriendly?"selected":""}>Yes</option>
+            <option value="false" ${!m.leftoversFriendly?"selected":""}>No</option>
+          </select>
+        </div>
+        <div>
+          <label>Healthy (1–5)</label>
+          <input id="meal_healthy" type="number" min="1" max="5" value="${m.healthy}" />
+        </div>
+        <div>
+          <label>Comfort (1–5)</label>
+          <input id="meal_comfort" type="number" min="1" max="5" value="${m.comfort}" />
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Allergies (comma-separated)</label>
+        <input id="meal_allergies" type="text" value="${escapeHtmlAttr((m.allergies||[]).join(", "))}" placeholder="e.g., dairy, shellfish" />
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Tags (comma-separated)</label>
+        <input id="meal_tags" type="text" value="${escapeHtmlAttr((m.tags||[]).join(", "))}" placeholder="e.g., quick, dateNight, comfort, healthy, leftovers" />
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Grocery helper text</label>
+        <textarea id="meal_ingredients" placeholder="Optional checklist...">${escapeHtml(m.ingredientsText||"")}</textarea>
+      </div>
+    `;
+  }
+
+  function readMealFromForm(isEdit=false, existingId=null){
+    const val = (id) => document.getElementById(id)?.value ?? "";
+    const name = val("meal_name").trim();
+    const cuisine = val("meal_cuisine").trim() || "American";
+    const protein = val("meal_protein");
+    const effort = val("meal_effort");
+    const locationType = val("meal_location");
+    const minutes = parseInt(val("meal_minutes")||"0",10);
+    const cost = val("meal_cost");
+    const deliveryFriendly = val("meal_delivery") === "true";
+    const leftoversFriendly = val("meal_leftovers") === "true";
+    const healthy = clamp(parseInt(val("meal_healthy")||"3",10),1,5);
+    const comfort = clamp(parseInt(val("meal_comfort")||"3",10),1,5);
+    const allergies = splitList(val("meal_allergies")).map(norm).filter(Boolean);
+    const tags = splitList(val("meal_tags")).map(norm).filter(Boolean);
+    const ingredientsText = val("meal_ingredients") || defaultIngredients(name || "Meal", cuisine, protein);
+
+    return {
+      id: isEdit ? existingId : cryptoRandomId(),
+      name,
+      cuisine,
+      protein,
+      effort,
+      minutes: isFinite(minutes) ? minutes : 0,
+      cost,
+      healthy,
+      comfort,
+      deliveryFriendly,
+      leftoversFriendly,
+      allergies,
+      locationType,
+      tags,
+      ingredientsText,
+      createdAt: isEdit ? (state.meals.find(m=>m.id===existingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function openHistory(){
+    const rows = state.history.slice(0, 80).map(h=>{
+      const date = new Date(h.date);
+      const when = isFinite(date) ? date.toLocaleString() : h.date;
+      const rating = h.rating ? "★".repeat(h.rating) + "☆".repeat(5-h.rating) : "—";
+      const winner = h.winnerPersonId ? (state.profiles.find(p=>p.id===h.winnerPersonId)?.name || h.winnerPersonId) : "—";
+      return `
+        <tr>
+          <td>
+            <b>${escapeHtml(h.mealName)}</b>
+            <div class="mini">${escapeHtml(when)} • Mode: ${escapeHtml(h.mode||"—")} • Fairness winner: ${escapeHtml(winner)}</div>
+            ${h.note ? `<div class="mini">Note: ${escapeHtml(h.note)}</div>` : ""}
+          </td>
+          <td class="rightAlign">${escapeHtml(rating)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    openModal("History & Ratings", `
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <div class="mini">Showing latest 80 entries.</div>
+        <button class="btn danger small" id="clearHistory">Clear history</button>
+      </div>
+      <table class="table" style="margin-top:10px;">
+        <thead><tr><th>Meal</th><th class="rightAlign">Rating</th></tr></thead>
+        <tbody>${rows || `<tr><td>No history yet.</td><td class="rightAlign">—</td></tr>`}</tbody>
+      </table>
+    `);
+
+    el("clearHistory").onclick = () => {
+      if(confirm("Clear all history?")){
+        state.history = [];
+        save(state);
+        updateStatusPill();
+        toast("History cleared.");
+        closeModal();
+      }
+    };
+  }
+
+  function mealDetailsHtml(meal){
+    return `
+      <div class="two">
+        <div class="card" style="box-shadow:none; border-radius:18px;">
+          <div style="font-weight:1000; margin-bottom:8px;">Attributes</div>
+          <div class="mini">Cuisine: <b>${escapeHtml(meal.cuisine)}</b></div>
+          <div class="mini">Protein: <b>${escapeHtml(meal.protein)}</b></div>
+          <div class="mini">Effort: <b>${escapeHtml(meal.effort)}</b></div>
+          <div class="mini">Minutes: <b>${meal.minutes}</b></div>
+          <div class="mini">Cost: <b>${escapeHtml(meal.cost)}</b></div>
+          <div class="mini">Healthy: <b>${meal.healthy}/5</b></div>
+          <div class="mini">Comfort: <b>${meal.comfort}/5</b></div>
+          <div class="mini">Delivery-friendly: <b>${meal.deliveryFriendly ? "Yes":"No"}</b></div>
+          <div class="mini">Leftovers-friendly: <b>${meal.leftoversFriendly ? "Yes":"No"}</b></div>
+          <div class="mini">Allergies: <b>${escapeHtml((meal.allergies||[]).join(", ") || "none")}</b></div>
+          <div class="mini">Tags: <b>${escapeHtml((meal.tags||[]).join(", ") || "—")}</b></div>
+          <div class="mini">Location type: <b>${escapeHtml(meal.locationType)}</b></div>
+        </div>
+        <div class="card" style="box-shadow:none; border-radius:18px;">
+          <div style="font-weight:1000; margin-bottom:8px;">Grocery helper</div>
+          <pre style="white-space:pre-wrap; margin:0;">${escapeHtml(meal.ingredientsText||"")}</pre>
+        </div>
+      </div>
+    `;
+  }
+
+  // ========= Misc UI =========
+  btnGenerate.onclick = generateShortlist;
+  nudgeGo.onclick = generateShortlist;
+  btnPickWinner.onclick = pickWinner;
+
+  btnCoinFlip.onclick = () => {
+    const r = Math.random() < 0.5 ? "Heads" : "Tails";
+    toast(`Coin flip: ${r}`);
+  };
+
+  btnTheme.onclick = () => {
+    state.app.theme = (state.app.theme === "dark") ? "light" : "dark";
+    save(state);
+    applyTheme();
+    toast(`Theme: ${state.app.theme}`);
+  };
+
+  btnPlayful.onclick = () => {
+    state.app.playful = !state.app.playful;
+    save(state);
+    toast(`Playful mode: ${state.app.playful ? "On" : "Off"}`);
+  };
+
+  btnReset.onclick = () => {
+    if(confirm("Reset app to sample data? This will overwrite meals, profiles, and history.")){
+      state = seed();
+      save(state);
+      applyTheme();
+      renderModes();
+      updateStatusPill();
+      updateFairnessUI();
+      toast("Reset complete.");
+      currentShortlist = [];
+      shortlistEl.innerHTML = "";
+      winnerArea.classList.add("hidden");
+      winnerArea.innerHTML = "";
+      relaxationNote.textContent = "";
+      maybeShowNudge();
+    }
+  };
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.style.display = "block";
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=> toastEl.style.display="none", 2600);
+  }
+
+  function popConfetti(){
+    confetti.innerHTML = "";
+    confetti.style.display = "block";
+    const count = 42;
+    for(let i=0;i<count;i++){
+      const piece = document.createElement("i");
+      piece.style.left = Math.random()*100 + "vw";
+      piece.style.background = randomColor();
+      piece.style.transform = `translateY(0) rotate(${Math.random()*180}deg)`;
+      piece.style.animationDuration = (1.2 + Math.random()*1.2) + "s";
+      piece.style.width = (8 + Math.random()*10) + "px";
+      piece.style.height = (10 + Math.random()*14) + "px";
+      confetti.appendChild(piece);
+    }
+    setTimeout(()=> confetti.style.display="none", 1900);
+  }
+  function randomColor(){
+    const colors = ["#60a5fa","#34d399","#fbbf24","#f87171","#a78bfa","#fb7185","#22c55e"];
+    return colors[Math.floor(Math.random()*colors.length)];
+  }
+
+  // ========= Helpers =========
+  function splitList(str){
+    return (str||"")
+      .split(",")
+      .map(s=>s.trim())
+      .filter(Boolean);
+  }
+  function norm(s){
+    return (s||"").toString().trim().toLowerCase();
+  }
+  function clamp(n, a, b){
+    return Math.max(a, Math.min(b, n));
+  }
+  function round(n){
+    return Math.round((n + Number.EPSILON) * 10) / 10;
+  }
+  function escapeHtml(s){
+    return (s??"").toString()
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+  function escapeHtmlAttr(s){ return escapeHtml(s).replaceAll("\n"," "); }
+
+  // ========= Mood controls (simple) =========
+  // Mood selection shown only in mood mode via modal (keep main UI minimal)
+  function openMoodPicker(){
+    openModal("Mood settings", `
+      <div class="card" style="box-shadow:none; border-radius:18px;">
+        <div class="mini" style="margin-bottom:8px;">Only used in Mood mode.</div>
+        <label>Pick mood</label>
+        <select id="moodSelect">
+          <option value="balanced" ${state.app.mood==="balanced"?"selected":""}>Balanced</option>
+          <option value="healthy" ${state.app.mood==="healthy"?"selected":""}>Healthy</option>
+          <option value="comfort" ${state.app.mood==="comfort"?"selected":""}>Comfort</option>
+          <option value="adventurous" ${state.app.mood==="adventurous"?"selected":""}>Adventurous</option>
+        </select>
+        <div style="margin-top:10px;">
+          <label>Recency window (days)</label>
+          <input id="recencyWindow" type="number" min="1" max="60" value="${state.app.recencyWindowDays ?? 14}" />
+          <div class="mini">Meals eaten within this window get a penalty.</div>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn primary" id="saveMood">Save</button>
+        </div>
+      </div>
+    `);
+    el("saveMood").onclick = () => {
+      state.app.mood = el("moodSelect").value;
+      state.app.recencyWindowDays = clamp(parseInt(el("recencyWindow").value||"14",10),1,60);
+      save(state);
+      toast("Mood/settings saved.");
+      closeModal();
+    };
+  }
+
+  // Add a hidden shortcut: double-click the mode area to open mood picker quickly
+  modeGrid.ondblclick = () => openMoodPicker();
+
+  // ========= Start =========
+  applyTheme();
+  applyPlayful();
+  renderModes();
+  updateStatusPill();
+  updateFairnessUI();
+  maybeShowNudge();
+  setInterval(maybeShowNudge, 60*1000);
+
+})();
+</script>
+</body>
+</html>
